@@ -1,6 +1,6 @@
 // ============================================================
 // lib/screens/auth/login_screen.dart
-// EduGest CI — Design Fun & Coloré · Routing silencieux par préfixe
+// EduGest CI — Design Fun, Pro & Académique
 // Dépendances : google_fonts, font_awesome_flutter, provider
 // ============================================================
 import 'package:flutter/material.dart';
@@ -82,8 +82,6 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   }
 
   // ── Routing silencieux par préfixe ────────────────────────
-  // Aucun indice de format n'est affiché dans l'UI.
-  // Le routage se fait uniquement côté logique après authentification.
   void _redirectByPrefix(String id) {
     final upper = id.trim().toUpperCase();
     if (upper.startsWith('ENS')) {
@@ -177,7 +175,7 @@ class _DesktopLayout extends StatelessWidget {
   }
 }
 
-// ── PANNEAU GAUCHE MARQUE ────────────────────────────────────
+// ── PANNEAU GAUCHE MARQUE (AVEC IMAGE & STYLE ACADÉMIQUE) ───
 class _BrandPanel extends StatelessWidget {
   const _BrandPanel();
 
@@ -185,42 +183,53 @@ class _BrandPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF6C47FF), Color(0xFF9B59B6), Color(0xFFFF6B6B)],
+        color: _C.ink,
+        image: DecorationImage(
+          // Image d'une étudiante en train d'étudier
+          image: NetworkImage('https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=1200&auto=format&fit=crop'),
+          fit: BoxFit.cover,
         ),
       ),
       child: Stack(
-        fit: StackFit.expand,
+        fit: StackFit.expand, // Correction : Placé ici au bon endroit !
         children: [
-          // Cercles décoratifs flottants
-          Positioned(top: -60, right: -60,
-            child: _Blob(size: 260, color: Colors.white.withOpacity(0.07))),
-          Positioned(bottom: 80, left: -80,
-            child: _Blob(size: 320, color: Colors.white.withOpacity(0.06))),
-          Positioned(top: 200, right: 40,
-            child: _Blob(size: 120, color: Colors.white.withOpacity(0.09))),
-          Positioned(bottom: -40, right: 60,
-            child: _Blob(size: 180, color: _C.coral.withOpacity(0.25))),
+          // Overlay dégradé sombre et fun pour garantir la lisibilité du texte
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  _C.violet.withOpacity(0.85),
+                  const Color(0xFF9B59B6).withOpacity(0.80),
+                  _C.ink.withOpacity(0.90),
+                ],
+              ),
+            ),
+          ),
 
+          // Cercles décoratifs pour garder l'esprit "Fun & Coloré"
+          Positioned(top: -40, right: -40, child: _Blob(size: 200, color: Colors.white.withOpacity(0.06))),
+          Positioned(bottom: -60, left: 20, child: _Blob(size: 240, color: _C.coral.withOpacity(0.2))),
+
+          // Contenu textuel et informatif
           Padding(
             padding: const EdgeInsets.all(52),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Logo
+                // Logo de l'École
                 Row(
                   children: [
                     Container(
-                      width: 46, height: 46,
+                      width: 48, height: 48,
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.18),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: Colors.white.withOpacity(0.3), width: 1.5),
                       ),
                       child: const Center(
-                        child: FaIcon(FontAwesomeIcons.graduationCap, size: 20, color: _C.white),
+                        child: FaIcon(FontAwesomeIcons.graduationCap, size: 22, color: _C.white),
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -230,14 +239,14 @@ class _BrandPanel extends StatelessWidget {
                         Text(
                           'EduGest CI',
                           style: GoogleFonts.nunito(
-                            fontSize: 22, fontWeight: FontWeight.w800, color: _C.white,
+                            fontSize: 24, fontWeight: FontWeight.w800, color: _C.white,
                           ),
                         ),
                         Text(
-                          'Gestion Académique',
+                          'PORTAIL ACADÉMIQUE NUMÉRIQUE',
                           style: GoogleFonts.nunito(
-                            fontSize: 11, fontWeight: FontWeight.w600,
-                            color: Colors.white.withOpacity(0.65), letterSpacing: 0.3,
+                            fontSize: 10, fontWeight: FontWeight.w700,
+                            color: Colors.white.withOpacity(0.7), letterSpacing: 1.2,
                           ),
                         ),
                       ],
@@ -247,42 +256,42 @@ class _BrandPanel extends StatelessWidget {
 
                 const Spacer(),
 
-                // Headline
+                // Slogan & Textes purement académiques
                 Text(
-                  'Votre parcours,\nvotre réussite. 🎓',
+                  'L’excellence au cœur\nde votre parcours. 🚀',
                   style: GoogleFonts.nunito(
-                    fontSize: 40, fontWeight: FontWeight.w800,
+                    fontSize: 42, fontWeight: FontWeight.w900,
                     color: _C.white, height: 1.2,
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Accédez à vos cours, résultats\net ressources en un seul endroit.',
+                  'Suivez vos cours, consultez vos évaluations et restez connecté avec l\'administration via une interface moderne et dynamique.',
                   style: GoogleFonts.nunito(
-                    fontSize: 15, fontWeight: FontWeight.w500,
-                    color: Colors.white.withOpacity(0.75),
+                    fontSize: 16, fontWeight: FontWeight.w500,
+                    color: Colors.white.withOpacity(0.85), height: 1.4,
                   ),
                 ),
 
-                const SizedBox(height: 40),
+                const SizedBox(height: 44),
 
-                // Cartes stats fun
+                // Cartes de statistiques de l'école (Rôles, Réussite, Accès)
                 Row(
                   children: [
-                    _StatCard(value: '3', label: 'Rôles', emoji: '👤'),
+                    _StatCard(value: '3', label: 'Espaces dédiés', emoji: '👥'),
                     const SizedBox(width: 12),
-                    _StatCard(value: '100%', label: 'Sécurisé', emoji: '🔒'),
+                    _StatCard(value: '98%', label: 'Taux de réussite', emoji: '📈'),
                     const SizedBox(width: 12),
-                    _StatCard(value: '24/7', label: 'Accès', emoji: '⚡'),
+                    _StatCard(value: '24h/7', label: 'Suivi continu', emoji: '⚡'),
                   ],
                 ),
 
-                const SizedBox(height: 40),
+                const Spacer(),
 
                 Text(
-                  '© 2024 EduGest CI',
+                  '© 2026 EduGest CI — République de Côte d\'Ivoire',
                   style: GoogleFonts.nunito(
-                    fontSize: 11, color: Colors.white.withOpacity(0.4),
+                    fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white.withOpacity(0.5),
                   ),
                 ),
               ],
@@ -310,23 +319,23 @@ class _StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withOpacity(0.2)),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withOpacity(0.15)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 18)),
+          Text(emoji, style: const TextStyle(fontSize: 20)),
           const SizedBox(height: 6),
-          Text(value, style: GoogleFonts.nunito(fontSize: 20, fontWeight: FontWeight.w800, color: _C.white)),
+          Text(value, style: GoogleFonts.nunito(fontSize: 22, fontWeight: FontWeight.w800, color: _C.white)),
           Text(
             label,
             style: GoogleFonts.nunito(
-              fontSize: 11, fontWeight: FontWeight.w500,
-              color: Colors.white.withOpacity(0.6),
+              fontSize: 11, fontWeight: FontWeight.w600,
+              color: Colors.white.withOpacity(0.7),
             ),
           ),
         ],
@@ -372,7 +381,7 @@ class _FormPanel extends StatelessWidget {
                   text: TextSpan(
                     children: [
                       TextSpan(
-                        text: 'Bon retour\u00A0! ',
+                        text: 'Espace Connexion ',
                         style: _head(size: 34, w: FontWeight.w800),
                       ),
                       const TextSpan(text: '👋', style: TextStyle(fontSize: 30)),
@@ -381,7 +390,7 @@ class _FormPanel extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Connectez-vous pour accéder\nà votre espace académique.',
+                  'Entrez vos accès pour rejoindre votre espace de travail académique.',
                   style: _body(size: 14, color: _C.muted),
                 ),
 
@@ -396,11 +405,11 @@ class _FormPanel extends StatelessWidget {
                         const SizedBox(height: 20),
                       ],
 
-                      // Champ identifiant — hint neutre, aucun indice de format
+                      // Champ identifiant
                       _Input(
                         controller: idCtrl,
-                        label: 'Identifiant',
-                        hint: 'Votre identifiant',
+                        label: 'Identifiant Unique',
+                        hint: '',
                         icon: FontAwesomeIcons.idCard,
                         accentColor: _C.violet,
                       ),
@@ -429,7 +438,7 @@ class _FormPanel extends StatelessWidget {
 
                       const SizedBox(height: 10),
 
-                      // Lien mot de passe oublié — aucun badge / bouton superflu
+                      // Lien mot de passe oublié
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
@@ -455,7 +464,7 @@ class _FormPanel extends StatelessWidget {
 
                 const SizedBox(height: 36),
 
-                // Trust bar
+                // Trust bar sécurisée
                 Container(
                   padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
                   decoration: BoxDecoration(
@@ -473,9 +482,8 @@ class _FormPanel extends StatelessWidget {
                   child: const Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _TrustChip(icon: FontAwesomeIcons.shieldHalved, label: 'Sécurisé', color: _C.mint),
-                      _TrustChip(icon: FontAwesomeIcons.lock, label: 'Chiffré', color: _C.violet),
-                      _TrustChip(icon: FontAwesomeIcons.userShield, label: 'Privé', color: _C.coral),
+                      _TrustChip(icon: FontAwesomeIcons.shieldHalved, label: 'Connexion SSL', color: _C.mint),
+                      _TrustChip(icon: FontAwesomeIcons.lock, label: 'Données Chiffrées', color: _C.violet),
                     ],
                   ),
                 ),
@@ -629,7 +637,7 @@ class _LoginButtonState extends State<_LoginButton> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'Se connecter',
+                      'Accéder à l\'Espace',
                       style: _body(size: 15, w: FontWeight.w800, color: _C.white),
                     ),
                     const SizedBox(width: 10),

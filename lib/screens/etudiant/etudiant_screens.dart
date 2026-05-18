@@ -1,7 +1,6 @@
 // ============================================================
 // lib/screens/etudiant/dashboard_etudiant.dart
-// EduGest CI — Dashboard Étudiant · Design Premium Glassmorphism
-// Même logique, refonte visuelle complète
+// EduGest CI — Dashboard Étudiant · Thème Soft Light
 // ============================================================
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -13,25 +12,41 @@ import '../../services/auth_service.dart';
 import '../../services/academique_service.dart';
 import '../../models/modeles.dart';
 
-// ── PALETTE COHÉRENTE AVEC LE LOGIN ─────────────────────────
+// ── PALETTE SOFT LIGHT ───────────────────────────────────────
 abstract class _D {
-  static const bg1      = Color(0xFF0F0A1E);
-  static const bg2      = Color(0xFF1A1035);
-  static const surface  = Color(0xFF1E1740);
-  static const card     = Color(0xFF251E4A);
-  static const border   = Color(0xFF352D5E);
+  static const bg       = Color(0xFFF5F6FA);
+  static const bg2      = Color(0xFFEEF0F8);
+  static const surface  = Color(0xFFFFFFFF);
+  static const card     = Color(0xFFFFFFFF);
+  static const border   = Color(0xFFE4E7F2);
+  static const border2  = Color(0xFFCDD2E8);
 
-  static const white    = Color(0xFFFFFFFF);
-  static const textPri  = Color(0xFFF0EEFF);
-  static const textSec  = Color(0xFF9B93C8);
-  static const textMut  = Color(0xFF5A5280);
+  static const textPri  = Color(0xFF1A1F36);
+  static const textSec  = Color(0xFF6B7299);
+  static const textMut  = Color(0xFFAAB0CC);
 
-  static const violet   = Color(0xFF6C47FF);
-  static const violetLt = Color(0xFFAB85FF);
-  static const coral    = Color(0xFFFF6B6B);
-  static const mint     = Color(0xFF06D6A0);
-  static const amber    = Color(0xFFFFB347);
-  static const sky      = Color(0xFF38BDF8);
+  static const indigo   = Color(0xFF6366F1);
+  static const indigoLt = Color(0xFFE0E1FD);
+  static const indigoSt = Color(0xFFA5A6F6);
+
+  static const green    = Color(0xFF10B981);
+  static const greenLt  = Color(0xFFD1FAF0);
+  static const greenSt  = Color(0xFF6EE7C7);
+
+  static const amber    = Color(0xFFF59E0B);
+  static const amberLt  = Color(0xFFFEF3C7);
+  static const amberSt  = Color(0xFFFCD34D);
+
+  static const red      = Color(0xFFEF4444);
+  static const redLt    = Color(0xFFFEE2E2);
+  static const redSt    = Color(0xFFFCA5A5);
+
+  static const sky      = Color(0xFF0EA5E9);
+  static const skyLt    = Color(0xFFE0F2FE);
+  static const skySt    = Color(0xFF7DD3FC);
+
+  static const pink     = Color(0xFFEC4899);
+  static const pinkLt   = Color(0xFFFCE7F3);
 }
 
 // ── TYPOGRAPHIES ─────────────────────────────────────────────
@@ -57,9 +72,9 @@ class _DashboardEtudiantState extends State<DashboardEtudiant>
   @override
   void initState() {
     super.initState();
-    _anim = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
+    _anim = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
     _fade  = CurvedAnimation(parent: _anim, curve: Curves.easeOut);
-    _slide = Tween<Offset>(begin: const Offset(0, 0.04), end: Offset.zero)
+    _slide = Tween<Offset>(begin: const Offset(0, 0.03), end: Offset.zero)
         .animate(CurvedAnimation(parent: _anim, curve: Curves.easeOutCubic));
     _anim.forward();
   }
@@ -69,12 +84,12 @@ class _DashboardEtudiantState extends State<DashboardEtudiant>
 
   @override
   Widget build(BuildContext context) {
-    final auth      = context.watch<AuthService>();
-    final etudiant  = auth.utilisateur as Etudiant;
-    final service   = context.read<AcademiqueService>();
+    final auth     = context.watch<AuthService>();
+    final etudiant = auth.utilisateur as Etudiant;
+    final service  = context.read<AcademiqueService>();
 
     return Scaffold(
-      backgroundColor: _D.bg1,
+      backgroundColor: _D.bg,
       body: FadeTransition(
         opacity: _fade,
         child: SlideTransition(
@@ -82,33 +97,20 @@ class _DashboardEtudiantState extends State<DashboardEtudiant>
           child: CustomScrollView(
             physics: const BouncingScrollPhysics(),
             slivers: [
-              // ── AppBar immersive ──────────────────────────
               _SliverHeader(etudiant: etudiant, onLogout: auth.seDeconnecter),
-
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
-
-                    const SizedBox(height: 24),
-
-                    // ── Stats rapides ─────────────────────
-                    _SectionLabel(label: 'Vue d\'ensemble', emoji: '📊'),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 20),
                     _StatsRow(etudiant: etudiant, service: service),
-
-                    const SizedBox(height: 32),
-
-                    // ── Menu services ─────────────────────
+                    const SizedBox(height: 28),
                     _SectionLabel(label: 'Mes services', emoji: '🎯'),
-                    const SizedBox(height: 14),
-                    _MenuGrid(context: context),
-
-                    const SizedBox(height: 32),
-
-                    // ── Aperçu notes récentes ──────────────
+                    const SizedBox(height: 12),
+                    _QuickActions(context: context),
+                    const SizedBox(height: 28),
                     _SectionLabel(label: 'Notes récentes', emoji: '📝'),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
                     _RecentNotes(etudiant: etudiant, service: service),
                   ]),
                 ),
@@ -121,7 +123,7 @@ class _DashboardEtudiantState extends State<DashboardEtudiant>
   }
 }
 
-// ── SLIVER HEADER HERO ───────────────────────────────────────
+// ── SLIVER HEADER ────────────────────────────────────────────
 class _SliverHeader extends StatelessWidget {
   final Etudiant etudiant;
   final VoidCallback onLogout;
@@ -131,114 +133,56 @@ class _SliverHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return SliverToBoxAdapter(
       child: Container(
-        height: 260,
+        padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 16, 16, 20),
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF3D1FA8), Color(0xFF6C47FF), Color(0xFF9B59B6)],
-          ),
+          color: _D.surface,
+          border: Border(bottom: BorderSide(color: _D.border, width: 1)),
         ),
-        child: Stack(
+        child: Row(
           children: [
-            // Blob déco top-right
-            Positioned(top: -50, right: -50,
-              child: Container(width: 200, height: 200,
-                decoration: BoxDecoration(color: Colors.white.withOpacity(0.06), shape: BoxShape.circle))),
-            Positioned(bottom: 20, left: -30,
-              child: Container(width: 140, height: 140,
-                decoration: BoxDecoration(color: _D.coral.withOpacity(0.15), shape: BoxShape.circle))),
-
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Top bar
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text('EduGest CI',
-                          style: _h(size: 16, w: FontWeight.w800, c: Colors.white.withOpacity(0.9))),
-                        GestureDetector(
-                          onTap: onLogout,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.12),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: Colors.white.withOpacity(0.2)),
-                            ),
-                            child: Row(
-                              children: [
-                                const FaIcon(FontAwesomeIcons.arrowRightFromBracket, size: 12, color: Colors.white),
-                                const SizedBox(width: 6),
-                                Text('Quitter', style: _t(size: 12, w: FontWeight.w600, c: Colors.white)),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const Spacer(),
-
-                    // Profil
-                    Row(
-                      children: [
-                        // Avatar
-                        Container(
-                          width: 64, height: 64,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFFFF6B6B), Color(0xFFFFB347)],
-                            ),
-                            boxShadow: [
-                              BoxShadow(color: _D.coral.withOpacity(0.5), blurRadius: 20, offset: const Offset(0, 6)),
-                            ],
-                          ),
-                          child: Center(
-                            child: Text(
-                              etudiant.nom.isNotEmpty ? etudiant.nom[0].toUpperCase() : '?',
-                              style: _h(size: 26, w: FontWeight.w800, c: Colors.white),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Bonjour 👋', style: _t(size: 13, c: Colors.white.withOpacity(0.7))),
-                              Text(
-                                etudiant.nom,
-                                style: _h(size: 22, w: FontWeight.w800, c: Colors.white),
-                              ),
-                              const SizedBox(height: 4),
-                              Row(
-                                children: [
-                                  _HeroBadge(label: etudiant.filiere, color: _D.mint),
-                                  const SizedBox(width: 8),
-                                  _HeroBadge(label: 'Année ${etudiant.annee}', color: _D.amber),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 8),
-
-                    // Matricule
-                    Text(
-                      'Matricule : ${etudiant.matricule}',
-                      style: _t(size: 11, c: Colors.white.withOpacity(0.45), ls: 0.5),
-                    ),
-                  ],
+            // Avatar
+            Container(
+              width: 46, height: 46,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: _D.indigoLt,
+              ),
+              child: Center(
+                child: Text(
+                  etudiant.nom.isNotEmpty ? etudiant.nom[0].toUpperCase() : '?',
+                  style: _h(size: 20, w: FontWeight.w800, c: _D.indigo),
                 ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Bonjour 👋', style: _t(size: 11, c: _D.textMut, w: FontWeight.w600)),
+                  Text(etudiant.nom, style: _h(size: 16, w: FontWeight.w800, c: _D.textPri)),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      _Badge(label: etudiant.filiere, bg: _D.indigoLt, fg: _D.indigo),
+                      const SizedBox(width: 6),
+                      _Badge(label: 'Année ${etudiant.annee}', bg: _D.amberLt, fg: _D.amber),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            // Logout
+            GestureDetector(
+              onTap: onLogout,
+              child: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: _D.bg,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: _D.border),
+                ),
+                child: const FaIcon(FontAwesomeIcons.arrowRightFromBracket, size: 15, color: _D.textSec),
               ),
             ),
           ],
@@ -248,24 +192,20 @@ class _SliverHeader extends StatelessWidget {
   }
 }
 
-class _HeroBadge extends StatelessWidget {
+class _Badge extends StatelessWidget {
   final String label;
-  final Color color;
-  const _HeroBadge({required this.label, required this.color});
+  final Color bg, fg;
+  const _Badge({required this.label, required this.bg, required this.fg});
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    decoration: BoxDecoration(
-      color: color.withOpacity(0.2),
-      borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: color.withOpacity(0.5)),
-    ),
-    child: Text(label, style: _t(size: 11, w: FontWeight.w700, c: color)),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
+    child: Text(label, style: _t(size: 10, w: FontWeight.w700, c: fg)),
   );
 }
 
-// ── LABEL DE SECTION ─────────────────────────────────────────
+// ── SECTION LABEL ────────────────────────────────────────────
 class _SectionLabel extends StatelessWidget {
   final String label, emoji;
   const _SectionLabel({required this.label, required this.emoji});
@@ -273,9 +213,9 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      Text(emoji, style: const TextStyle(fontSize: 18)),
-      const SizedBox(width: 8),
-      Text(label, style: _h(size: 16, w: FontWeight.w800)),
+      Text(emoji, style: const TextStyle(fontSize: 16)),
+      const SizedBox(width: 6),
+      Text(label, style: _h(size: 15, w: FontWeight.w800, c: _D.textPri)),
     ],
   );
 }
@@ -293,16 +233,17 @@ class _StatsRow extends StatelessWidget {
         Expanded(
           child: FutureBuilder<List<Inscription>>(
             future: service.getInscriptionsByEtudiant(etudiant.id),
-            builder: (_, snap) => _StatGlass(
+            builder: (_, snap) => _StatCard(
               value: '${snap.data?.length ?? 0}',
-              label: 'Cours inscrits',
+              label: 'Cours',
               icon: FontAwesomeIcons.bookOpen,
-              color: _D.violet,
+              color: _D.indigo,
+              light: _D.indigoLt,
               loading: snap.connectionState == ConnectionState.waiting,
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 10),
         Expanded(
           child: FutureBuilder<List<Note>>(
             future: service.getNotesByEtudiant(etudiant.id),
@@ -311,23 +252,25 @@ class _StatsRow extends StatelessWidget {
               final moy = notes.isEmpty
                   ? 0.0
                   : notes.map((n) => n.valeur).reduce((a, b) => a + b) / notes.length;
-              return _StatGlass(
+              return _StatCard(
                 value: notes.isEmpty ? '--' : moy.toStringAsFixed(1),
-                label: 'Moyenne générale',
+                label: 'Moyenne',
                 icon: FontAwesomeIcons.chartLine,
-                color: _D.mint,
+                color: _D.green,
+                light: _D.greenLt,
                 loading: snap.connectionState == ConnectionState.waiting,
               );
             },
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 10),
         Expanded(
-          child: _StatGlass(
+          child: _StatCard(
             value: 'S${etudiant.annee * 2 - 1}',
-            label: 'Semestre actuel',
+            label: 'Semestre',
             icon: FontAwesomeIcons.calendarDays,
             color: _D.amber,
+            light: _D.amberLt,
             loading: false,
           ),
         ),
@@ -336,39 +279,42 @@ class _StatsRow extends StatelessWidget {
   }
 }
 
-class _StatGlass extends StatelessWidget {
+class _StatCard extends StatelessWidget {
   final String value, label;
   final IconData icon;
-  final Color color;
+  final Color color, light;
   final bool loading;
-  const _StatGlass({
+  const _StatCard({
     required this.value, required this.label,
-    required this.icon, required this.color, required this.loading,
+    required this.icon, required this.color,
+    required this.light, required this.loading,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: color.withOpacity(0.25)),
-        boxShadow: [BoxShadow(color: color.withOpacity(0.08), blurRadius: 20, offset: const Offset(0, 8))],
+        color: _D.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _D.border),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 8, offset: const Offset(0, 2)),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 34, height: 34,
-            decoration: BoxDecoration(color: color.withOpacity(0.2), borderRadius: BorderRadius.circular(10)),
-            child: Center(child: FaIcon(icon, size: 15, color: color)),
+            width: 32, height: 32,
+            decoration: BoxDecoration(color: light, borderRadius: BorderRadius.circular(9)),
+            child: Center(child: FaIcon(icon, size: 14, color: color)),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           loading
-              ? SizedBox(height: 22, width: 22,
+              ? SizedBox(height: 20, width: 20,
                   child: CircularProgressIndicator(strokeWidth: 2, color: color))
-              : Text(value, style: _h(size: 22, w: FontWeight.w800, c: _D.textPri)),
+              : Text(value, style: _h(size: 20, w: FontWeight.w800, c: _D.textPri)),
           const SizedBox(height: 2),
           Text(label, style: _t(size: 10, w: FontWeight.w600, c: _D.textMut)),
         ],
@@ -377,69 +323,54 @@ class _StatGlass extends StatelessWidget {
   }
 }
 
-// ── GRILLE MENU ──────────────────────────────────────────────
-class _MenuGrid extends StatelessWidget {
+// ── QUICK ACTIONS (scroll horizontal) ────────────────────────
+class _QuickActions extends StatelessWidget {
   final BuildContext context;
-  const _MenuGrid({required this.context});
+  const _QuickActions({required this.context});
 
   @override
   Widget build(BuildContext ctx) {
     final items = [
-      _MenuItem(
-        titre: 'Mes notes', sous: 'Résultats & moyennes',
-        icon: FontAwesomeIcons.solidStar, color: _D.amber,
-        onTap: () => Navigator.push(context, _route(const NotesScreen())),
-      ),
-      _MenuItem(
-        titre: 'Inscription', sous: 'Choisir mes cours',
-        icon: FontAwesomeIcons.pen, color: _D.violet,
-        onTap: () => Navigator.push(context, _route(const InscriptionScreen())),
-      ),
-      _MenuItem(
-        titre: 'Emploi du temps', sous: 'Planning hebdo',
-        icon: FontAwesomeIcons.calendarCheck, color: _D.sky,
-        onTap: () => Navigator.push(context, _route(const EmploiDuTempsScreen())),
-      ),
-      _MenuItem(
-        titre: 'Résultats', sous: 'Admissions & mentions',
-        icon: FontAwesomeIcons.trophy, color: _D.mint,
-        onTap: () => Navigator.push(context, _route(const ResultatsScreen())),
-      ),
+      _QItem(label: 'Mes notes', icon: FontAwesomeIcons.solidStar, color: _D.indigo, light: _D.indigoLt,
+          onTap: () => Navigator.push(context, _route(const NotesScreen()))),
+      _QItem(label: 'Inscription', icon: FontAwesomeIcons.pen, color: _D.green, light: _D.greenLt,
+          onTap: () => Navigator.push(context, _route(const InscriptionScreen()))),
+      _QItem(label: 'Planning', icon: FontAwesomeIcons.calendarCheck, color: _D.sky, light: _D.skyLt,
+          onTap: () => Navigator.push(context, _route(const EmploiDuTempsScreen()))),
+      _QItem(label: 'Résultats', icon: FontAwesomeIcons.trophy, color: _D.amber, light: _D.amberLt,
+          onTap: () => Navigator.push(context, _route(const ResultatsScreen()))),
     ];
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 14,
-        mainAxisSpacing: 14,
-        childAspectRatio: 1.15,
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: items.map((item) => Padding(
+          padding: const EdgeInsets.only(right: 10),
+          child: _QTile(item: item),
+        )).toList(),
       ),
-      itemCount: items.length,
-      itemBuilder: (_, i) => _MenuTile(item: items[i]),
     );
   }
 
   PageRoute _route(Widget page) => MaterialPageRoute(builder: (_) => page);
 }
 
-class _MenuItem {
-  final String titre, sous;
+class _QItem {
+  final String label;
   final IconData icon;
-  final Color color;
+  final Color color, light;
   final VoidCallback onTap;
-  const _MenuItem({required this.titre, required this.sous, required this.icon, required this.color, required this.onTap});
+  const _QItem({required this.label, required this.icon, required this.color, required this.light, required this.onTap});
 }
 
-class _MenuTile extends StatefulWidget {
-  final _MenuItem item;
-  const _MenuTile({required this.item});
+class _QTile extends StatefulWidget {
+  final _QItem item;
+  const _QTile({required this.item});
   @override
-  State<_MenuTile> createState() => _MenuTileState();
+  State<_QTile> createState() => _QTileState();
 }
 
-class _MenuTileState extends State<_MenuTile> {
+class _QTileState extends State<_QTile> {
   bool _pressed = false;
 
   @override
@@ -450,45 +381,24 @@ class _MenuTileState extends State<_MenuTile> {
       onTapUp: (_) { setState(() => _pressed = false); item.onTap(); },
       onTapCancel: () => setState(() => _pressed = false),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        transform: Matrix4.identity()..scale(_pressed ? 0.96 : 1.0),
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: _D.card,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: item.color.withOpacity(0.25)),
-          boxShadow: [
-            BoxShadow(
-              color: item.color.withOpacity(_pressed ? 0.2 : 0.1),
-              blurRadius: _pressed ? 30 : 16,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
+        duration: const Duration(milliseconds: 120),
+        transform: Matrix4.identity()..scale(_pressed ? 0.95 : 1.0),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Container(
-              width: 44, height: 44,
+              width: 60, height: 60,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [item.color.withOpacity(0.3), item.color.withOpacity(0.1)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(14),
+                color: item.light,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: item.color.withOpacity(0.2)),
+                boxShadow: [
+                  BoxShadow(color: item.color.withOpacity(0.1), blurRadius: 12, offset: const Offset(0, 4)),
+                ],
               ),
-              child: Center(child: FaIcon(item.icon, size: 18, color: item.color)),
+              child: Center(child: FaIcon(item.icon, size: 22, color: item.color)),
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(item.titre, style: _h(size: 14, w: FontWeight.w800, c: _D.textPri)),
-                const SizedBox(height: 2),
-                Text(item.sous, style: _t(size: 10, c: _D.textMut)),
-              ],
-            ),
+            const SizedBox(height: 6),
+            Text(item.label, style: _t(size: 11, w: FontWeight.w700, c: _D.textSec)),
           ],
         ),
       ),
@@ -496,7 +406,7 @@ class _MenuTileState extends State<_MenuTile> {
   }
 }
 
-// ── NOTES RÉCENTES ───────────────────────────────────────────
+// ── RECENT NOTES ─────────────────────────────────────────────
 class _RecentNotes extends StatelessWidget {
   final Etudiant etudiant;
   final AcademiqueService service;
@@ -511,28 +421,24 @@ class _RecentNotes extends StatelessWidget {
           return const Center(
             child: Padding(
               padding: EdgeInsets.all(24),
-              child: CircularProgressIndicator(color: _D.violet),
+              child: CircularProgressIndicator(color: _D.indigo),
             ),
           );
         }
         final notes = snap.data ?? [];
         if (notes.isEmpty) {
           return Container(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: _D.card,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(color: _D.border),
             ),
-            child: Center(
-              child: Text('Aucune note disponible.', style: _t(size: 14, c: _D.textMut)),
-            ),
+            child: Center(child: Text('Aucune note disponible.', style: _t(size: 13, c: _D.textMut))),
           );
         }
-
-        final recent = notes.take(4).toList();
         return Column(
-          children: recent.map((note) => _NoteRow(note: note)).toList(),
+          children: notes.take(4).map((n) => _NoteRow(note: n)).toList(),
         );
       },
     );
@@ -544,55 +450,57 @@ class _NoteRow extends StatelessWidget {
   const _NoteRow({required this.note});
 
   Color get _color {
-    if (note.valeur >= 16) return _D.mint;
-    if (note.valeur >= 12) return _D.violet;
+    if (note.valeur >= 16) return _D.green;
+    if (note.valeur >= 12) return _D.indigo;
     if (note.valeur >= 10) return _D.amber;
-    return _D.coral;
+    return _D.red;
+  }
+
+  Color get _lightColor {
+    if (note.valeur >= 16) return _D.greenLt;
+    if (note.valeur >= 12) return _D.indigoLt;
+    if (note.valeur >= 10) return _D.amberLt;
+    return _D.redLt;
   }
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: _D.card,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: _D.border),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 6, offset: const Offset(0, 2)),
+        ],
       ),
       child: Row(
         children: [
+          // Barre de couleur gauche
+          Container(width: 3, height: 40, decoration: BoxDecoration(color: _color, borderRadius: BorderRadius.circular(2))),
+          const SizedBox(width: 12),
           Container(
-            width: 44, height: 44,
-            decoration: BoxDecoration(
-              color: _color.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Center(
-              child: FaIcon(_typeIcon(note.type), size: 16, color: _color),
-            ),
+            width: 36, height: 36,
+            decoration: BoxDecoration(color: _lightColor, borderRadius: BorderRadius.circular(10)),
+            child: Center(child: FaIcon(_typeIcon(note.type), size: 14, color: _color)),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Cours ${note.coursId}', style: _h(size: 13, w: FontWeight.w700, c: _D.textPri)),
                 const SizedBox(height: 2),
-                Text(
-                  '${note.type.toUpperCase()} · ${note.semestre}',
-                  style: _t(size: 10, c: _D.textMut, ls: 0.3),
-                ),
+                Text('${note.type.toUpperCase()} · ${note.semestre}', style: _t(size: 10, c: _D.textMut, ls: 0.3)),
               ],
             ),
           ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                note.valeur.toStringAsFixed(1),
-                style: _h(size: 20, w: FontWeight.w800, c: _color),
-              ),
+              Text(note.valeur.toStringAsFixed(1), style: _h(size: 18, w: FontWeight.w800, c: _color)),
               Text('/20', style: _t(size: 10, c: _D.textMut)),
             ],
           ),
@@ -614,10 +522,44 @@ class _NoteRow extends StatelessWidget {
 }
 
 // ============================================================
-// ÉCRANS SECONDAIRES — même charte dark premium
+// ÉCRANS SECONDAIRES
 // ============================================================
 
-// ── NOTES ────────────────────────────────────────────────────
+// ── APPBAR SOFT ───────────────────────────────────────────────
+class _SoftAppBar extends StatelessWidget implements PreferredSizeWidget {
+  final String title;
+  const _SoftAppBar({required this.title});
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+
+  @override
+  Widget build(BuildContext context) => AppBar(
+    backgroundColor: _D.surface,
+    elevation: 0,
+    centerTitle: false,
+    surfaceTintColor: Colors.transparent,
+    bottom: PreferredSize(
+      preferredSize: const Size.fromHeight(1),
+      child: Container(height: 1, color: _D.border),
+    ),
+    leading: GestureDetector(
+      onTap: () => Navigator.pop(context),
+      child: Container(
+        margin: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: _D.bg,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: _D.border),
+        ),
+        child: const Center(child: FaIcon(FontAwesomeIcons.chevronLeft, size: 13, color: _D.textSec)),
+      ),
+    ),
+    title: Text(title, style: _h(size: 16, w: FontWeight.w800, c: _D.textPri)),
+  );
+}
+
+// ── NOTES SCREEN ─────────────────────────────────────────────
 class NotesScreen extends StatefulWidget {
   const NotesScreen({super.key});
   @override
@@ -634,13 +576,13 @@ class _NotesScreenState extends State<NotesScreen> {
     final service  = context.read<AcademiqueService>();
 
     return Scaffold(
-      backgroundColor: _D.bg1,
-      appBar: _DarkAppBar(title: 'Mes notes'),
+      backgroundColor: _D.bg,
+      appBar: _SoftAppBar(title: 'Mes notes'),
       body: Column(
         children: [
-          // Filtre chips
+          // Chips filtre
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -649,58 +591,50 @@ class _NotesScreenState extends State<NotesScreen> {
                   child: GestureDetector(
                     onTap: () => setState(() => _filtre = s),
                     child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      duration: const Duration(milliseconds: 180),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
                       decoration: BoxDecoration(
-                        color: _filtre == s ? _D.violet : _D.card,
+                        color: _filtre == s ? _D.indigo : _D.card,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: _filtre == s ? _D.violet : _D.border,
-                        ),
+                        border: Border.all(color: _filtre == s ? _D.indigo : _D.border),
                       ),
-                      child: Text(
-                        s,
-                        style: _t(size: 13, w: FontWeight.w600,
-                          c: _filtre == s ? Colors.white : _D.textSec),
-                      ),
+                      child: Text(s, style: _t(size: 12, w: FontWeight.w700,
+                        c: _filtre == s ? Colors.white : _D.textSec)),
                     ),
                   ),
                 )).toList(),
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Expanded(
             child: FutureBuilder<List<Note>>(
               future: service.getNotesByEtudiant(etudiant.id),
               builder: (_, snap) {
                 if (snap.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator(color: _D.violet));
+                  return const Center(child: CircularProgressIndicator(color: _D.indigo));
                 }
                 final notes = snap.data ?? [];
                 final filtrees = _filtre == 'Tous'
                     ? notes : notes.where((n) => n.semestre == _filtre).toList();
-
                 if (filtrees.isEmpty) {
-                  return Center(child: Text('Aucune note.', style: _t(size: 14, c: _D.textMut)));
+                  return Center(child: Text('Aucune note.', style: _t(size: 13, c: _D.textMut)));
                 }
-
                 final moy = filtrees.map((n) => n.valeur).reduce((a, b) => a + b) / filtrees.length;
-                final couleurMoy = moy >= 14 ? _D.mint : moy >= 10 ? _D.amber : _D.coral;
+                Color mc = moy >= 14 ? _D.green : moy >= 10 ? _D.amber : _D.red;
+                Color mcLt = moy >= 14 ? _D.greenLt : moy >= 10 ? _D.amberLt : _D.redLt;
 
                 return ListView(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   children: [
-                    // Carte moyenne
+                    // Bannière moyenne
                     Container(
-                      margin: const EdgeInsets.only(bottom: 16),
-                      padding: const EdgeInsets.all(20),
+                      margin: const EdgeInsets.only(bottom: 14),
+                      padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [couleurMoy.withOpacity(0.2), couleurMoy.withOpacity(0.05)],
-                        ),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: couleurMoy.withOpacity(0.3)),
+                        color: mcLt,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: mc.withOpacity(0.2)),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -708,30 +642,22 @@ class _NotesScreenState extends State<NotesScreen> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Moyenne', style: _t(size: 12, c: _D.textMut)),
-                              Text(
-                                moy.toStringAsFixed(2),
-                                style: _h(size: 36, w: FontWeight.w800, c: couleurMoy),
-                              ),
+                              Text('Moyenne générale', style: _t(size: 11, c: mc.withOpacity(0.7), w: FontWeight.w600)),
+                              Text(moy.toStringAsFixed(2), style: _h(size: 34, w: FontWeight.w800, c: mc)),
                             ],
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                             decoration: BoxDecoration(
-                              color: couleurMoy.withOpacity(0.2),
+                              color: Colors.white,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: couleurMoy.withOpacity(0.4)),
                             ),
-                            child: Text(
-                              _mention(moy),
-                              style: _t(size: 13, w: FontWeight.w700, c: couleurMoy),
-                            ),
+                            child: Text(_mention(moy), style: _t(size: 13, w: FontWeight.w700, c: mc)),
                           ),
                         ],
                       ),
                     ),
-
-                    ...filtrees.map((note) => _NoteRow(note: note)),
+                    ...filtrees.map((n) => _NoteRow(note: n)),
                   ],
                 );
               },
@@ -751,7 +677,7 @@ class _NotesScreenState extends State<NotesScreen> {
   }
 }
 
-// ── INSCRIPTION ───────────────────────────────────────────────
+// ── INSCRIPTION SCREEN ────────────────────────────────────────
 class InscriptionScreen extends StatefulWidget {
   const InscriptionScreen({super.key});
   @override
@@ -766,7 +692,7 @@ class _InscriptionScreenState extends State<InscriptionScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(inscription != null ? '✓ Inscrit à ${cours.intitule}' : 'Cours complet !'),
-      backgroundColor: inscription != null ? _D.mint : _D.coral,
+      backgroundColor: inscription != null ? _D.green : _D.red,
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ));
@@ -777,93 +703,84 @@ class _InscriptionScreenState extends State<InscriptionScreen> {
   Widget build(BuildContext context) {
     final service = context.read<AcademiqueService>();
     return Scaffold(
-      backgroundColor: _D.bg1,
-      appBar: _DarkAppBar(title: 'Inscription aux cours'),
+      backgroundColor: _D.bg,
+      appBar: _SoftAppBar(title: 'Inscription aux cours'),
       body: FutureBuilder<List<Cours>>(
         future: service.getTousCours(),
         builder: (_, snap) {
           if (snap.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator(color: _D.violet));
+            return const Center(child: CircularProgressIndicator(color: _D.indigo));
           }
           final cours = snap.data ?? [];
           if (cours.isEmpty) {
-            return Center(child: Text('Aucun cours disponible.', style: _t(size: 14, c: _D.textMut)));
+            return Center(child: Text('Aucun cours disponible.', style: _t(size: 13, c: _D.textMut)));
           }
-
           return ListView.separated(
             padding: const EdgeInsets.all(16),
             itemCount: cours.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 12),
+            separatorBuilder: (_, __) => const SizedBox(height: 10),
             itemBuilder: (_, i) {
               final c = cours[i];
               final ratio = c.capaciteMax > 0 ? (c.inscrits / c.capaciteMax) : 0.0;
-              final couleur = ratio >= 1 ? _D.coral : ratio >= 0.8 ? _D.amber : _D.mint;
-
+              final couleur = ratio >= 1 ? _D.red : ratio >= 0.8 ? _D.amber : _D.green;
+              final couleurLt = ratio >= 1 ? _D.redLt : ratio >= 0.8 ? _D.amberLt : _D.greenLt;
               return Container(
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: _D.card,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: _D.border),
+                  boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 6, offset: const Offset(0,2))],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Expanded(
-                          child: Text(c.intitule, style: _h(size: 14, w: FontWeight.w700, c: _D.textPri)),
-                        ),
+                        Expanded(child: Text(c.intitule, style: _h(size: 14, w: FontWeight.w700, c: _D.textPri))),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: _D.violet.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: _D.violet.withOpacity(0.3)),
-                          ),
-                          child: Text(c.semestre, style: _t(size: 11, w: FontWeight.w600, c: _D.violetLt)),
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                          decoration: BoxDecoration(color: _D.indigoLt, borderRadius: BorderRadius.circular(10)),
+                          child: Text(c.semestre, style: _t(size: 11, w: FontWeight.w700, c: _D.indigo)),
                         ),
                       ],
                     ),
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        FaIcon(FontAwesomeIcons.solidStar, size: 12, color: _D.amber),
-                        Text(' ${c.credits} crédits', style: _t(size: 12, c: _D.textMut)),
-                        const SizedBox(width: 14),
-                        FaIcon(FontAwesomeIcons.userGroup, size: 12, color: _D.textMut),
-                        Text(' ${c.inscrits}/${c.capaciteMax}', style: _t(size: 12, c: _D.textMut)),
+                        FaIcon(FontAwesomeIcons.solidStar, size: 11, color: _D.amber),
+                        Text(' ${c.credits} crédits', style: _t(size: 11, c: _D.textSec)),
+                        const SizedBox(width: 12),
+                        FaIcon(FontAwesomeIcons.userGroup, size: 11, color: _D.textMut),
+                        Text(' ${c.inscrits}/${c.capaciteMax}', style: _t(size: 11, c: _D.textSec)),
                       ],
                     ),
                     const SizedBox(height: 10),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(6),
                       child: LinearProgressIndicator(
-                        value: ratio > 1 ? 1 : ratio,
-                        backgroundColor: _D.border,
+                        value: ratio.clamp(0.0, 1.0),
+                        backgroundColor: couleurLt,
                         color: couleur,
-                        minHeight: 5,
+                        minHeight: 4,
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
                     SizedBox(
                       width: double.infinity,
                       child: GestureDetector(
                         onTap: c.estDisponible ? () => _inscrire(c) : null,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
                           decoration: BoxDecoration(
-                            gradient: c.estDisponible
-                                ? const LinearGradient(colors: [_D.violet, Color(0xFFAB68FF)])
-                                : null,
-                            color: c.estDisponible ? null : _D.border,
-                            borderRadius: BorderRadius.circular(12),
+                            color: c.estDisponible ? _D.indigo : _D.bg,
+                            borderRadius: BorderRadius.circular(10),
+                            border: c.estDisponible ? null : Border.all(color: _D.border),
                           ),
                           child: Center(
                             child: Text(
                               c.estDisponible ? "S'inscrire" : 'Cours complet',
-                              style: _t(size: 14, w: FontWeight.w700,
+                              style: _t(size: 13, w: FontWeight.w700,
                                 c: c.estDisponible ? Colors.white : _D.textMut),
                             ),
                           ),
@@ -890,66 +807,79 @@ class EmploiDuTempsScreen extends StatelessWidget {
     final etudiant = context.read<AuthService>().utilisateur as Etudiant;
     final service  = context.read<AcademiqueService>();
     final jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
-    final couleurs = [_D.violet, _D.sky, _D.mint, _D.amber, _D.coral];
+    final couleurs = [_D.indigo, _D.sky, _D.green, _D.amber, _D.pink];
+    final couleursLt = [_D.indigoLt, _D.skyLt, _D.greenLt, _D.amberLt, _D.pinkLt];
 
     return Scaffold(
-      backgroundColor: _D.bg1,
-      appBar: _DarkAppBar(title: 'Emploi du temps'),
+      backgroundColor: _D.bg,
+      appBar: _SoftAppBar(title: 'Emploi du temps'),
       body: FutureBuilder<List<CreneauHoraire>>(
         future: service.getEmploiDuTemps(etudiant.id),
         builder: (_, snap) {
           if (snap.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator(color: _D.violet));
+            return const Center(child: CircularProgressIndicator(color: _D.indigo));
           }
           final creneaux = snap.data ?? [];
-
           return ListView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             itemCount: jours.length,
             itemBuilder: (_, i) {
               final jour = jours[i];
               final couleur = couleurs[i % couleurs.length];
+              final couleurLt = couleursLt[i % couleursLt.length];
               final du = creneaux.where((c) => c.jourSemaine == jour).toList();
 
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
                     child: Row(
                       children: [
-                        Container(width: 4, height: 16,
+                        Container(width: 3, height: 14,
                           decoration: BoxDecoration(color: couleur, borderRadius: BorderRadius.circular(2))),
-                        const SizedBox(width: 10),
-                        Text(jour, style: _h(size: 15, w: FontWeight.w800, c: couleur)),
+                        const SizedBox(width: 8),
+                        Text(jour, style: _h(size: 13, w: FontWeight.w800, c: _D.textPri)),
                       ],
                     ),
                   ),
                   if (du.isEmpty)
                     Padding(
-                      padding: const EdgeInsets.only(left: 14, bottom: 16),
+                      padding: const EdgeInsets.only(left: 11, bottom: 8),
                       child: Text('Aucun cours ce jour', style: _t(size: 12, c: _D.textMut)),
                     )
                   else
                     ...du.map((c) => Container(
                       margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(13),
                       decoration: BoxDecoration(
                         color: _D.card,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border(left: BorderSide(color: couleur, width: 3)),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: _D.border),
+                        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 4, offset: const Offset(0,2))],
                       ),
                       child: Row(
                         children: [
-                          FaIcon(FontAwesomeIcons.clock, size: 13, color: couleur),
-                          const SizedBox(width: 10),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                            decoration: BoxDecoration(color: couleurLt, borderRadius: BorderRadius.circular(8)),
+                            child: Column(
+                              children: [
+                                FaIcon(FontAwesomeIcons.clock, size: 11, color: couleur),
+                                const SizedBox(height: 3),
+                                Text(c.heureDebut, style: _t(size: 10, w: FontWeight.w700, c: couleur)),
+                                Text(c.heureFin, style: _t(size: 10, c: couleur.withOpacity(0.7))),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text('Cours ${c.coursId}', style: _h(size: 13, w: FontWeight.w700, c: _D.textPri)),
-                                Text('${c.heureDebut} → ${c.heureFin} · Salle ${c.salleId}',
-                                  style: _t(size: 11, c: _D.textMut)),
+                                const SizedBox(height: 2),
+                                Text('Salle ${c.salleId}', style: _t(size: 11, c: _D.textMut)),
                               ],
                             ),
                           ),
@@ -969,7 +899,7 @@ class EmploiDuTempsScreen extends StatelessWidget {
 // ── RÉSULTATS ─────────────────────────────────────────────────
 class ResultatsScreen extends StatelessWidget {
   const ResultatsScreen({super.key});
-  final _semestres = const ['S1', 'S2', 'S3', 'S4'];
+  static const _semestres = ['S1', 'S2', 'S3', 'S4'];
 
   @override
   Widget build(BuildContext context) {
@@ -977,8 +907,8 @@ class ResultatsScreen extends StatelessWidget {
     final service  = context.read<AcademiqueService>();
 
     return Scaffold(
-      backgroundColor: _D.bg1,
-      appBar: _DarkAppBar(title: 'Résultats académiques'),
+      backgroundColor: _D.bg,
+      appBar: _SoftAppBar(title: 'Résultats académiques'),
       body: ListView.builder(
         padding: const EdgeInsets.all(16),
         itemCount: _semestres.length,
@@ -989,64 +919,71 @@ class ResultatsScreen extends StatelessWidget {
             builder: (_, snap) {
               final res = snap.data;
               if (res == null || res.notes.isEmpty) return const SizedBox.shrink();
-
-              final couleur = res.estAdmis ? _D.mint : _D.coral;
+              final ok = res.estAdmis;
+              final couleur = ok ? _D.green : _D.red;
+              final couleurLt = ok ? _D.greenLt : _D.redLt;
 
               return Container(
-                margin: const EdgeInsets.only(bottom: 14),
-                padding: const EdgeInsets.all(20),
+                margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
                   color: _D.card,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: couleur.withOpacity(0.3)),
-                  boxShadow: [BoxShadow(color: couleur.withOpacity(0.08), blurRadius: 20, offset: const Offset(0, 8))],
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: _D.border),
+                  boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 6, offset: const Offset(0,2))],
                 ),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text('Semestre $sem', style: _h(size: 17, w: FontWeight.w800, c: _D.textPri)),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: couleur.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: couleur.withOpacity(0.4)),
-                          ),
-                          child: Text(
-                            res.estAdmis ? '✓ Admis' : '✗ Ajourné',
-                            style: _t(size: 12, w: FontWeight.w700, c: couleur),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    Container(height: 1, color: _D.border),
-                    const SizedBox(height: 14),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Moyenne générale', style: _t(size: 11, c: _D.textMut)),
-                            Text(
-                              '${res.moyenneGenerale.toStringAsFixed(2)} / 20',
-                              style: _h(size: 22, w: FontWeight.w800, c: _D.textPri),
+                    // Bandeau top coloré
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: couleurLt,
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('Semestre $sem', style: _h(size: 14, w: FontWeight.w800, c: couleur)),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(20),
                             ),
-                          ],
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: _D.violet.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(12),
+                            child: Text(
+                              ok ? '✓ Admis' : '✗ Ajourné',
+                              style: _t(size: 12, w: FontWeight.w700, c: couleur),
+                            ),
                           ),
-                          child: Text(res.mention, style: _t(size: 13, w: FontWeight.w700, c: _D.violetLt)),
-                        ),
-                      ],
+                        ],
+                      ),
+                    ),
+                    // Corps
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Moyenne générale', style: _t(size: 11, c: _D.textMut, w: FontWeight.w600)),
+                              Text(
+                                '${res.moyenneGenerale.toStringAsFixed(2)} / 20',
+                                style: _h(size: 22, w: FontWeight.w800, c: _D.textPri),
+                              ),
+                            ],
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                            decoration: BoxDecoration(
+                              color: _D.indigoLt,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(res.mention, style: _t(size: 12, w: FontWeight.w700, c: _D.indigo)),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -1059,40 +996,15 @@ class ResultatsScreen extends StatelessWidget {
   }
 }
 
-// ── APPBAR SOMBRE RÉUTILISABLE ────────────────────────────────
-class _DarkAppBar extends StatelessWidget implements PreferredSizeWidget {
-  final String title;
-  const _DarkAppBar({required this.title});
-
-  @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
-
-  @override
-  Widget build(BuildContext context) => AppBar(
-    backgroundColor: _D.bg1,
-    elevation: 0,
-    centerTitle: false,
-    leading: GestureDetector(
-      onTap: () => Navigator.pop(context),
-      child: Container(
-        margin: const EdgeInsets.all(10),
-        decoration: BoxDecoration(color: _D.card, borderRadius: BorderRadius.circular(10), border: Border.all(color: _D.border)),
-        child: const Center(child: FaIcon(FontAwesomeIcons.chevronLeft, size: 14, color: _D.textSec)),
-      ),
-    ),
-    title: Text(title, style: _h(size: 17, w: FontWeight.w800)),
-  );
-}
-
 // ── HELPERS ───────────────────────────────────────────────────
 Color getMentionColor(String mention) {
   switch (mention.toLowerCase()) {
     case 'excellent':
-    case 'très bien': return _D.mint;
+    case 'très bien': return _D.green;
     case 'bien':
-    case 'assez bien': return _D.violet;
+    case 'assez bien': return _D.indigo;
     case 'passable': return _D.amber;
-    default: return _D.coral;
+    default: return _D.red;
   }
 }
 

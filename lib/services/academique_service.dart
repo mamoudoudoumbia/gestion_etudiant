@@ -5,6 +5,13 @@ import '../models/modeles.dart';
 
 class AcademiqueService {
   // === DONNÉES MOCK (remplacer par appels REST) ===
+  Future<List<Inscription>> getInscriptionsByCours(String coursId) async {
+  return [];
+}
+
+Future<List<Note>> getNotesByCours(String coursId) async {
+  return [];
+}
 
   final List<Cours> _cours = [
     Cours(id: 'c001', intitule: 'Algorithmique avancée', credits: 4, semestre: 'S3', enseignantId: 'p001', capaciteMax: 35, inscrits: 28),
