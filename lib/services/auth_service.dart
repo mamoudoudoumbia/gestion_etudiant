@@ -1,6 +1,12 @@
 // ============================================================
 // lib/services/auth_service.dart
-// Authentification par identifiant (ETU... / ENS... / AD...)
+// EduGest CI — Authentification complète
+//
+// FLUX :
+//  - Étudiant existant : matricule (ETU...) + password → session
+//  - Nouvel étudiant   : créer compte via login_screen → matricule auto-généré
+//  - Enseignant        : identifiant ENS... + password
+//  - Admin             : identifiant AD... + password
 // ============================================================
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -24,17 +30,14 @@ class AuthService extends ChangeNotifier {
 
   // ──────────────────────────────────────────────────────────
   // Comptes de démonstration
-  // Clé = identifiant saisi dans le champ login
   // Mot de passe commun : password123
-  //
-  // Pour ajouter un compte, copie un bloc et change les valeurs.
-  // En production, remplace tout ce bloc par un vrai appel API.
   // ──────────────────────────────────────────────────────────
-  static const _motDePasseDemo = 'password123';
+  static const _mdpDemo = 'password123';
 
   static const _mockUsers = {
 
-    // ── ÉTUDIANTS (préfixe ETU) ──────────────────────────
+    // ── ÉTUDIANTS ────────────────────────────────────────
+    // Déjà inscrits à une classe (classeId renseigné)
     'ETU2024001': {
       'role': 'etudiant',
       'token': 'jwt_etudiant_001',
@@ -45,6 +48,8 @@ class AuthService extends ChangeNotifier {
         'matricule': 'ETU2024001',
         'filiere': 'Informatique',
         'annee': 2,
+        'classe_id': 'L2-INFO',
+        'classe_intitule': 'Licence 2 – Informatique',
       }
     },
     'ETU2024002': {
@@ -57,10 +62,40 @@ class AuthService extends ChangeNotifier {
         'matricule': 'ETU2024002',
         'filiere': 'Génie Civil',
         'annee': 1,
+        'classe_id': 'L1-GC',
+        'classe_intitule': 'Licence 1 – Génie Civil',
+      }
+    },
+    'ETU2024003': {
+      'role': 'etudiant',
+      'token': 'jwt_etudiant_003',
+      'data': {
+        'id': 'e003',
+        'nom': 'Diallo Fatou',
+        'email': 'fatou.diallo@ecole.ci',
+        'matricule': 'ETU2024003',
+        'filiere': 'Informatique',
+        'annee': 1,
+        'classe_id': 'L1-INFO',
+        'classe_intitule': 'Licence 1 – Informatique',
+      }
+    },
+    'ETU2024004': {
+      'role': 'etudiant',
+      'token': 'jwt_etudiant_004',
+      'data': {
+        'id': 'e004',
+        'nom': 'Koné Mamadou',
+        'email': 'mamadou.kone@ecole.ci',
+        'matricule': 'ETU2024004',
+        'filiere': 'Informatique',
+        'annee': 1,
+        'classe_id': 'L1-INFO',
+        'classe_intitule': 'Licence 1 – Informatique',
       }
     },
 
-    // ── ENSEIGNANTS (préfixe ENS) ────────────────────────
+    // ── ENSEIGNANTS ──────────────────────────────────────
     'ENS2024001': {
       'role': 'enseignant',
       'token': 'jwt_enseignant_001',
@@ -83,8 +118,19 @@ class AuthService extends ChangeNotifier {
         'specialite': 'Mathématiques',
       }
     },
+    'ENS2024003': {
+      'role': 'enseignant',
+      'token': 'jwt_enseignant_003',
+      'data': {
+        'id': 'p003',
+        'nom': 'Dr. Ouattara Koffi',
+        'email': 'koffi.ouattara@ecole.ci',
+        'grade': 'Maître-assistant',
+        'specialite': 'Réseaux',
+      }
+    },
 
-    // ── ADMINISTRATEURS (tout autre préfixe, ex: AD) ─────
+    // ── ADMINISTRATEURS ──────────────────────────────────
     'AD001': {
       'role': 'admin',
       'token': 'jwt_admin_001',
@@ -108,21 +154,19 @@ class AuthService extends ChangeNotifier {
   };
 
   // ──────────────────────────────────────────────────────────
-  // Connexion
+  // Connexion (étudiant existant ou enseignant/admin)
   // ──────────────────────────────────────────────────────────
   Future<bool> seConnecter(String identifiant, String motDePasse) async {
     _isLoading = true;
     notifyListeners();
 
     try {
-      // Simulation délai réseau
       await Future.delayed(const Duration(seconds: 1));
 
-      // Recherche insensible à la casse
       final id = identifiant.trim().toUpperCase();
       final userData = _mockUsers[id];
 
-      if (userData == null || motDePasse != _motDePasseDemo) {
+      if (userData == null || motDePasse != _mdpDemo) {
         _isLoading = false;
         notifyListeners();
         return false;
@@ -143,12 +187,7 @@ class AuthService extends ChangeNotifier {
           break;
       }
 
-      // Persister la session
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('token', _token!);
-      await prefs.setString('user_data', jsonEncode(data));
-      await prefs.setString('user_role', userData['role'] as String);
-
+      await _persisterSession(data, userData['role'] as String);
       _isLoading = false;
       notifyListeners();
       return true;
@@ -160,12 +199,67 @@ class AuthService extends ChangeNotifier {
   }
 
   // ──────────────────────────────────────────────────────────
-  // Restaurer la session au démarrage de l'app
+  // Créer un compte (nouvel étudiant — appelé depuis login_screen)
+  // Simule la création et retourne le matricule généré
+  // ──────────────────────────────────────────────────────────
+  Future<String?> creerCompteEtudiant({
+    required String nom,
+    required String prenom,
+    required String email,
+    required String telephone,
+    required String dateNaissance,
+    required String lieuNaissance,
+    required String password,
+    required String classeId,
+    required String classeIntitule,
+    required String classeFiliere,
+    required String referencesPaiement,
+  }) async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      await Future.delayed(const Duration(milliseconds: 1200));
+
+      // Génération du matricule
+      final matricule = 'ETU${DateTime.now().year}${(100 + DateTime.now().millisecond % 900)}';
+      final id = 'e_${DateTime.now().millisecondsSinceEpoch}';
+
+      // Calcul de l'année selon le niveau
+      final annee = classeId.startsWith('L') ? int.tryParse(classeId.substring(1, 2)) ?? 1 : 1;
+
+      final data = {
+        'id': id,
+        'nom': '${nom.toUpperCase()} $prenom',
+        'email': email,
+        'matricule': matricule,
+        'filiere': classeFiliere,
+        'annee': annee,
+        'classe_id': classeId,
+        'classe_intitule': classeIntitule,
+      };
+
+      _token = 'jwt_nouveau_$matricule';
+      _utilisateur = Etudiant.fromJson(data);
+
+      await _persisterSession(data, 'etudiant');
+      _isLoading = false;
+      notifyListeners();
+      return matricule;
+    } catch (e) {
+      _isLoading = false;
+      notifyListeners();
+      return null;
+    }
+  }
+
+  // ──────────────────────────────────────────────────────────
+  // Restaurer la session au démarrage
   // ──────────────────────────────────────────────────────────
   Future<void> restaurerSession() async {
-    final prefs = await SharedPreferences.getInstance();
-    final token  = prefs.getString('token');
-    final role   = prefs.getString('user_role');
+    final prefs   = await SharedPreferences.getInstance();
+    final token   = prefs.getString('token');
+    final role    = prefs.getString('user_role');
     final dataStr = prefs.getString('user_data');
 
     if (token != null && role != null && dataStr != null) {
@@ -195,5 +289,15 @@ class AuthService extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
     notifyListeners();
+  }
+
+  // ──────────────────────────────────────────────────────────
+  // Persistance locale
+  // ──────────────────────────────────────────────────────────
+  Future<void> _persisterSession(Map<String, dynamic> data, String role) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('token', _token!);
+    await prefs.setString('user_data', jsonEncode(data));
+    await prefs.setString('user_role', role);
   }
 }
